@@ -6,8 +6,8 @@ Game 3D sinh sống trong một khu phố: làm nhiệm vụ, hái thảo dượ
 
 Tải bản cài trong thư mục [tai-ve](tai-ve/):
 
-- Windows 10, 11: [PhoThaoDuoc-CaiDat.exe](tai-ve/PhoThaoDuoc-CaiDat.exe) (game mở bằng Microsoft Edge). Nếu Windows chặn, chọn **More info** rồi **Run anyway**.
-- Android 7 trở lên: [PhoThaoDuoc.apk](tai-ve/PhoThaoDuoc.apk). Điện thoại sẽ hỏi cho phép cài ứng dụng từ nguồn này.
+- Windows 10, 11: [PhoThaoDuoc-CaiDat.exe](https://github.com/designdrhedison-ux/pho-thao-duoc/raw/main/tai-ve/PhoThaoDuoc-CaiDat.exe) (game mở bằng Microsoft Edge). Nếu Windows chặn, chọn **More info** rồi **Run anyway**.
+- Android 7 trở lên: [PhoThaoDuoc.apk](https://github.com/designdrhedison-ux/pho-thao-duoc/raw/main/tai-ve/PhoThaoDuoc.apk). Điện thoại sẽ hỏi cho phép cài ứng dụng từ nguồn này.
 
 Hai bản đều chơi không cần mạng. Bạn cũng có thể mở thẳng `index.html` bằng trình duyệt (cần mạng để tải Three.js).
 
