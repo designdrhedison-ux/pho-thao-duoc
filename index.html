@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>5GF · Phố Thảo Dược</title>
+<link rel="icon" href="data:,">
+<style>
+/* Sanzo Wada bộ 294 (kem, hổ phách, xanh lá, xanh lam) + bộ 246 (hồng, gạch, đào) */
+:root{--cream:#F5ECC2;--amber:#FDBF68;--green:#437742;--blue:#97ACC8;--pink:#F8B6BA;--rust:#A84222;--peach:#FDC57E;--paper:#fdf9e6;--ink:#2b2a1f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+body{overflow:hidden;font-family:Cambria,'Times New Roman',serif;color:var(--ink);background:#2a2724;font-size:16px}
+body>canvas{display:block}
+h1,h2,h3{font-weight:700;color:var(--green);line-height:1.25}
+p{line-height:1.6}
+button{font:inherit;cursor:pointer;border:2px solid var(--green);border-radius:6px;background:var(--green);color:#fff;padding:10px 20px}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button.ghost{background:var(--paper);color:var(--green)}
+.chip{background:var(--paper);border-radius:6px;box-shadow:0 3px 14px #0004}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
+.card{background:var(--paper);border-radius:8px;padding:26px 28px;width:min(560px,100%);max-height:100%;overflow:auto;box-shadow:0 30px 80px #0008;text-align:center}
+.card h2{font-size:28px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.panel{background:#14100d66}
+
+#load{background:var(--cream);flex-direction:column;gap:18px;z-index:5}
+#load h1{font-size:34px}
+#bar{width:min(420px,80vw);height:12px;background:#fff;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 4px #0003}
+#bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+
+#title{justify-content:flex-start;padding-left:max(16px,6vw);background:linear-gradient(90deg,#14100d99,#14100d22 60%,transparent)}
+#title .card{width:min(440px,100%);text-align:left}
+#title h1{font-size:40px;color:var(--rust)}
+#title .row{flex-direction:column}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:16px;text-align:left;font-size:15px}
+.keys b{color:var(--rust);white-space:nowrap}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:1}
+#quest{position:absolute;left:14px;top:14px;width:min(360px,44vw);padding:12px 16px}
+#q-title{color:var(--rust);font-weight:700;font-size:17px}
+#q-title,#q-text{padding-right:42px}
+#q-min{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;font-size:26px;line-height:1;pointer-events:auto}
+#quest.mini #q-text{display:none}
+#quest.mini,.touch #quest.mini{width:auto;max-width:62vw}
+#quest.mini #q-nav{margin-top:2px}
+#q-text{margin-top:4px;line-height:1.5}
+#q-nav{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--green);font-weight:700}
+#q-arrow{display:inline-block;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:18px solid var(--rust)}
+#top-right{position:absolute;right:14px;top:14px;display:flex;gap:8px;align-items:center}
+#top-right>*{padding:7px 13px}
+#money{color:var(--rust);font-weight:700}
+#mute{pointer-events:auto;border:0;color:var(--green)}
+#minimap{position:absolute;right:14px;bottom:14px;width:180px;height:180px;border-radius:8px;border:3px solid var(--paper);box-shadow:0 3px 14px #0005}
+#prompt{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:10px 18px;background:var(--paper);border-radius:6px;box-shadow:0 3px 14px #0005;white-space:nowrap;font-weight:700;color:var(--green)}
+body:not(.touch) #prompt{pointer-events:auto;cursor:pointer}
+body:not(.touch) canvas{cursor:grab}
+#say{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 440px));min-width:260px;text-align:center;line-height:1.55;padding:11px 18px;background:var(--cream);border-radius:6px;box-shadow:0 3px 14px #0005;opacity:0;transition:opacity .3s}
+#say.on{opacity:1}
+.bubble{position:absolute;left:0;top:0;max-width:min(250px,56vw);padding:6px 10px;border-radius:10px;background:var(--paper);box-shadow:0 3px 14px #0004;font-size:13px;line-height:1.35;text-align:center;pointer-events:none}
+.bubble b{color:var(--rust)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--green)}
+.touch #title{align-items:flex-end}
+.touch #title .card{width:min(340px,100%)}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000}
+#help{position:absolute;left:14px;bottom:14px;padding:6px 12px;font-size:13px}
+#top-right button{pointer-events:auto;border:0;color:var(--green)}
+#race{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 16px;font-weight:700;color:var(--rust);white-space:nowrap}
+
+#place-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:8px}
+#place-list button{background:var(--cream);color:var(--ink)}
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tile{aspect-ratio:4/5;min-width:0;padding:4px;display:flex;align-items:center;justify-content:center;background:var(--blue);color:var(--paper);font-size:26px}
+.tile img{width:100%;height:100%;object-fit:contain}
+.tile.done{background:var(--cream)}
+.prize{display:block;margin:8px auto 0;height:min(34vh,240px);max-width:100%;object-fit:contain}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choice{background:var(--cream);color:var(--ink)}
+.choice.right{background:var(--green);color:var(--paper)}
+.choice.wrong{background:var(--rust);color:var(--paper)}
+.catch{position:relative;height:min(44vh,340px);overflow:hidden;background:var(--cream);border:2px solid var(--green);border-radius:8px;touch-action:none;cursor:ew-resize}
+.catch .drop{position:absolute;left:0;top:0;height:56px;max-width:56px;object-fit:contain;pointer-events:none}
+.basket{position:absolute;bottom:8px;width:84px;height:26px;margin-left:-42px;background:var(--rust);border-radius:4px 4px 22px 22px}
+.wheel{position:relative;width:min(40vh,300px);margin:0 auto}
+.wheel canvas{width:100%;height:auto;display:block;border-radius:50%;transition:transform 3s cubic-bezier(.15,.6,.2,1)}
+.wheel .pointer{position:absolute;left:50%;top:-6px;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid var(--rust);z-index:1}
+.spin{margin-top:10px}
+button:disabled{opacity:.5}
+@media (orientation:landscape) and (max-height:520px){.touch .wheelrow{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:8px}.touch .wheelrow .wheel{margin:0;width:min(46vh,220px)}.touch .wheelrow .spin{margin:0;min-width:120px;min-height:64px;font-size:18px}}
+#prompt.bite{background:var(--rust);color:#fff}
+
+#fade{position:fixed;inset:0;background:#14100d;opacity:0;pointer-events:none;transition:opacity .25s;z-index:4}
+#fade.on{opacity:1}
+
+#brew-bar{position:relative;height:34px;margin:18px 0 10px;background:var(--cream);border-radius:6px;overflow:hidden;border:2px solid var(--green)}
+#brew-zone{position:absolute;top:0;bottom:0;background:#43774299}
+#brew-mark{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--rust)}
+
+#journal .card{width:min(720px,100%);text-align:left}
+#journal h3{margin:14px 0 8px}
+.bag{display:flex;flex-wrap:wrap;gap:8px 18px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;border:1px solid #0004;vertical-align:-1px}
+.order{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #43774233}
+.order img{width:44px;height:44px;object-fit:contain}
+.order b{color:var(--rust);white-space:nowrap}
+#j-body p{margin-top:12px}
+
+#seed-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.seed{background:var(--paper);color:var(--ink);min-width:140px}
+
+#catalog .card{width:min(900px,100%)}
+#cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+#cat-grid button{background:#efe6c2;color:var(--ink);padding:6px;border-color:#43774255;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
+#cat-grid button:hover{border-color:var(--rust)}
+#cat-grid canvas{width:100%;aspect-ratio:1;height:auto}
+
+.small{font-size:.88em;opacity:.85}
+#page .card{width:min(520px,100%)}
+#pg-text,#j-body p.page{font-family:"Noto Serif",Cambria,'Times New Roman',serif; /* Georgia thiếu chữ ế, dấu bị tách ra */font-style:italic;line-height:1.45;background:var(--cream);border-left:4px solid var(--rust);border-radius:0 8px 8px 0;text-align:left}
+#pg-text{margin:12px 0 0;padding:12px 14px;font-size:19px}
+#j-body p.page{margin-top:6px;padding:6px 10px}
+#j-body p.page.blank{font-style:normal;background:none;opacity:.6;border-left-color:#43774255}
+#finale .card{width:min(640px,100%)}
+#finale .pair{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin:16px 0;height:230px}
+#fin-cream{max-height:150px;max-width:55%;object-fit:contain}
+#fin-ampoule{max-height:230px;max-width:30%;object-fit:contain}
+
+@media (max-width:900px){#help{display:none}#minimap{width:130px;height:130px}#say{max-width:92vw;bottom:160px}}
+
+/* cảm ứng (điện thoại, máy tính bảng) */
+body:not(.touch) .tc,body.touch .pc{display:none!important}
+body.touch{overscroll-behavior:none;-webkit-touch-callout:none;touch-action:pan-y} /* không phóng to nhầm: phóng rồi thì cảnh 3D không chụm lại được */
+.touch canvas,.touch button,.touch #prompt{touch-action:none}
+.touch .card{touch-action:pan-y}
+.touch #cat-grid button{touch-action:pan-y}
+.touch #help{display:none}
+.touch #money,.touch #clock,.touch #mute{display:none}
+#p-mute{display:none}.touch #p-mute{display:inline-block}
+.touch #race{left:8px;top:8px;transform:none;padding:8px 10px;font-size:14px}
+.touch.racing #quest{display:none}
+.touch #place-list button,.touch #g-body button{touch-action:pan-y}
+/* ngón tay cần ô bấm 44px; hàng nút cuối bảng dính đáy, bảng dài không phải cuộn hết mới đóng được */
+.touch button{min-height:44px}
+.touch .panel .card{padding-bottom:0}
+.touch .panel .card>.row{position:sticky;bottom:0;padding:8px 0 12px;background:var(--paper)}
+.touch #place-list{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.touch #place-list button{padding-left:8px;padding-right:8px}
+@media (orientation:landscape) and (max-height:520px){.touch .choices{grid-template-columns:repeat(3,1fr)}.touch .memo{max-width:440px;margin-left:auto;margin-right:auto}.touch #title .row{flex-direction:row}
+  /* bảng thấp: thu lề và ảnh để nút chơi, ô lật, đáp án không chui xuống dưới hàng nút đáy */
+  .touch .panel{padding:6px}.touch .panel .card{padding-top:8px}.touch .panel h2{font-size:18px;margin:0 0 2px}.touch .panel p{margin:2px 0;line-height:1.3}
+  .touch .memo{max-width:min(440px,calc((100vh - 155px)*2.4));margin-top:4px}.touch #game .prize{height:min(34vh,calc(100vh - 232px));margin-top:2px}.touch .choices{margin-top:4px;gap:6px}
+  .touch #place-list{margin-top:4px;gap:6px}.touch .panel .card>.row{margin-top:4px;padding:4px 0 8px}}
+@media (max-width:340px){.touch .memo{grid-template-columns:repeat(4,1fr)}}
+.touch #quest{left:8px;top:8px;width:min(300px,46vw);padding:8px 10px;font-size:13px}
+.touch #q-title{font-size:14px}
+.touch #q-text{line-height:1.35}
+.touch #q-nav{margin-top:4px}
+.touch #top-right{right:8px;top:8px;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:50vw;font-size:13px}
+.touch #top-right>*{padding:6px 10px}
+.touch #top-right button{min-width:56px;min-height:44px}
+.touch #minimap{left:auto;right:8px;top:auto;bottom:8px;width:80px;height:80px;opacity:.85}
+.touch #prompt{left:12px;right:auto;bottom:20px;transform:none;pointer-events:auto;max-width:min(260px,56vw);white-space:normal;text-align:center;padding:16px 20px;border:3px solid var(--green);border-radius:28px;font-size:16px;line-height:1.3}
+.touch #acts{left:12px;right:auto;justify-content:flex-start}
+.touch #say{bottom:auto;top:28%;max-width:min(520px,84vw);min-width:0;font-size:14px;line-height:1.4;padding:8px 14px}
+#acts{position:absolute;right:12px;bottom:104px;display:flex;gap:10px;justify-content:flex-end}
+#acts button{pointer-events:auto;min-width:68px;min-height:52px;border-radius:26px;box-shadow:0 3px 14px #0005;font-weight:700}
+#pad{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:3px solid #fdf9e6b0;background:#14100d33;left:172px;top:calc(100% - 96px)}
+#pad i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fdf9e6d0}
+#t-brew{min-width:160px;min-height:56px;touch-action:none}
+.touch #pad{left:calc(100% - 172px)}
+/* cầm dọc: vòng cần đi nằm hẳn phía trên hàng nút, máy hẹp ba nút vẫn không đè */
+@media (orientation:portrait){.touch #pad{left:calc(100% - 78px);top:calc(100% - 250px)}.touch #minimap{bottom:auto;top:150px;left:auto;right:8px}.touch #quest{width:58vw}.touch #top-right{max-width:38vw}}
+@media (orientation:portrait){.touch #say{top:max(28%,254px)}} /* bảng nhắn nằm dưới bản đồ nhỏ */
+@media (orientation:portrait) and (max-width:340px){.touch #minimap{top:226px}.touch #quest{width:54vw}.touch #pad{left:calc(100% - 66px)}.touch #say{left:8px;transform:none;top:112px;max-width:172px}}
+@media (orientation:landscape){.turn{display:none}}
+@media (max-width:600px),(max-height:520px){
+  .card{padding:14px 16px}.card h2{font-size:21px;margin-bottom:6px}p{line-height:1.4}
+  .touch .card{font-size:14px}.row{margin-top:10px;gap:8px}.keys{margin-top:10px;font-size:13px;gap:2px 10px}
+  #title h1,#load h1{font-size:26px}#cat-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  #pg-text{font-size:16px}#finale .pair{height:140px;margin:8px 0}#fin-cream{max-height:92px}#fin-ampoule{max-height:140px}
+  .memo{grid-template-columns:repeat(6,1fr);gap:6px}.prize{height:28vh}#place-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div id="load" class="overlay">
+  <h1>5GF · Phố Thảo Dược</h1>
+  <div id="bar"><i></i></div>
+  <p>Đang mở kho tài nguyên…</p>
+</div>
+
+<div id="title" class="overlay" hidden>
+  <div class="card">
+    <h1>Phố Thảo Dược</h1>
+    <p>Tiệm mỹ phẩm của ngoại giờ là của bạn, còn <b>chiếc hộp đỏ</b> trên quầy vẫn khoá kín.</p>
+    <div class="row">
+      <button id="btn-continue">Chơi tiếp</button>
+      <button id="btn-new" class="ghost">Chơi mới</button>
+    </div>
+    <details>
+    <summary>Cốt truyện và cách chơi</summary>
+    <p>Bạn là lọ <b>Kem Ceramide</b>, đi cùng bạn thân <b>Tinh Chất Ceramide</b>. Ngoại đi xa, giao lại cho bạn tiệm mỹ phẩm ở đầu phố. Trên quầy có <b>chiếc hộp đỏ khoá kín</b>, trong sổ còn bảy món quà khách đặt mà ngoại chưa kịp gói. Giao đủ bảy món, mỗi người trả bạn một trang sổ, ghép lại mới biết trong hộp có gì.</p>
+    <p class="small">Chưa muốn làm thì cứ dạo: cửa nào cũng mở, có phòng tranh, trò chơi, câu cá, đua xe.</p>
+    <div class="keys pc">
+      <b>W A S D</b><span>Đi (giữ Shift để chạy)</span>
+      <b>Chuột</b><span>Bấm xuống đất để đi · giữ rồi kéo để nhìn quanh</span>
+      <b>E</b><span>Làm việc hiện dưới màn hình</span>
+      <b>G · V</b><span>Tự đi tới chỗ làm nhiệm vụ · lên, xuống xe máy</span>
+      <b>T</b><span>Đi đến bất cứ đâu</span>
+      <b>J</b><span>Sổ tay</span>
+      <b>Esc · M</b><span>Tạm dừng · tắt tiếng</span>
+    </div>
+    <div class="keys tc">
+      <b>Bên phải</b><span>Kéo cần để đi, kéo mạnh ra ngoài để chạy</span>
+      <b>Bên trái</b><span>Vuốt để nhìn quanh</span>
+      <b>Nút góc dưới</b><span>Làm việc đang hiện trên nút</span>
+      <b>Tự đi · Đi đến</b><span>Tự tới chỗ làm nhiệm vụ · chọn chỗ muốn tới</span>
+    </div>
+    <p class="tc turn">Xoay ngang điện thoại để nhìn rộng hơn.</p>
+    </details>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="bubble" hidden></div>
+  <div class="bubble" hidden></div>
+  <div id="quest" class="chip">
+    <button id="q-min" class="ghost" type="button" aria-label="Thu nhỏ bảng nhiệm vụ" aria-expanded="true">−</button>
+    <div id="q-title"></div>
+    <div id="q-text"></div>
+    <div id="q-nav"><span id="q-arrow"></span><span id="q-dist"></span></div>
+  </div>
+  <div id="top-right">
+    <span class="chip" id="money">Ví: ∞</span>
+    <span class="chip" id="clock">Ban ngày</span>
+    <button class="chip" id="t-places">Đi đến<span class="pc"> (T)</span></button>
+    <button class="chip tc" id="t-journal">Sổ tay</button>
+    <button class="chip tc" id="t-pause">Dừng</button>
+    <button class="chip" id="mute">Tắt tiếng<span class="pc"> (M)</span></button>
+  </div>
+  <canvas id="minimap" width="180" height="180"></canvas>
+  <div id="help" class="chip">G: tự đi · V: xe máy · T: đi đến · J: sổ · Esc: dừng</div>
+  <div id="race" class="chip" hidden></div>
+  <div id="dot"></div>
+  <div id="say" role="status" aria-live="polite"></div>
+  <div id="prompt" hidden></div>
+  <div id="pad" class="tc"><i></i></div>
+  <div id="acts" class="tc">
+    <button id="t-ride" class="ghost" hidden>Xe máy</button>
+    <button id="t-auto" class="ghost" hidden>Tự đi</button>
+    <button id="t-home" hidden>Bày đồ</button>
+    <button id="t-rotate" class="ghost" hidden>Xoay</button>
+    <button id="t-cancel" class="ghost" hidden>Thôi</button>
+    <button id="t-place" hidden>Đặt</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<div id="brew" class="overlay panel" role="dialog" aria-labelledby="brew-title" hidden>
+  <div class="card">
+    <h2 id="brew-title">Pha nước</h2>
+    <p id="brew-note"></p>
+    <div id="brew-bar"><div id="brew-zone"></div><div id="brew-mark"></div></div>
+    <div class="row"><button id="t-brew" class="tc">Pha</button><button class="close ghost">Để sau<span class="pc"> (Esc)</span></button></div>
+  </div>
+</div>
+
+<div id="journal" class="overlay panel" role="dialog" aria-label="Sổ tay" hidden>
+  <div class="card">
+    <h2>Sổ tay</h2>
+    <div id="j-body"></div>
+    <div class="row"><button class="close">Đóng<span class="pc"> (J)</span></button></div>
+  </div>
+</div>
+
+<div id="seeds" class="overlay panel" role="dialog" aria-label="Chọn hạt giống" hidden>
+  <div class="card">
+    <h2>Gieo hạt gì?</h2>
+    <p><span class="pc">Bấm vào tên cây, hoặc bấm phím số từ 1 đến 7.</span><span class="tc">Chạm vào tên cây muốn gieo.</span></p>
+    <div id="seed-list"></div>
+    <div class="row"><button class="close ghost">Thôi<span class="pc"> (Esc)</span></button></div>
+  </div>
+</div>
+
+<div id="catalog" class="overlay panel" role="dialog" aria-label="Danh mục đồ" hidden>
+  <div class="card">
+    <h2>Chọn đồ để bày</h2>
+    <p>Muốn cất món đã đặt: đóng bảng này, nhìn vào món đó rồi <span class="pc">bấm X</span><span class="tc">chạm nút Cất đồ</span>.</p>
+    <div id="cat-grid"></div>
+    <div class="row"><button class="close ghost">Đóng<span class="pc"> (B)</span></button></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay panel" role="dialog" aria-label="Tạm dừng" hidden>
+  <div class="card">
+    <h2>Tạm dừng</h2>
+    <p>Tiến trình được lưu tự động trên máy này.</p>
+    <div class="keys pc">
+      <b>W A S D</b><span>Đi (giữ Shift để chạy)</span>
+      <b>Chuột</b><span>Bấm xuống đất để đi tới đó · giữ rồi kéo để nhìn quanh · bấm dòng chữ dưới màn hình để làm việc</span>
+      <b>E</b><span>Làm việc hiện dưới màn hình, đặt đồ, đứng dậy</span>
+      <b>B · R · X</b><span>Trong nhà: bày đồ · xoay · cất</span>
+      <b>G · V · T</b><span>Tự đi · xe máy · đi đến</span>
+      <b>J · M</b><span>Sổ tay · tắt tiếng</span>
+    </div>
+    <div class="row">
+      <button class="close">Chơi tiếp</button>
+      <button id="p-mute" class="ghost">Tắt tiếng</button>
+      <button id="to-title" class="ghost">Về màn hình đầu</button>
+    </div>
+  </div>
+</div>
+
+<div id="places" class="overlay panel" role="dialog" aria-label="Đi đến" hidden>
+  <div class="card">
+    <h2>Đi đến đâu?</h2>
+    <p>Chọn một chỗ, bạn tới ngay.</p>
+    <div id="place-list"></div>
+    <div class="row"><button class="close ghost">Thôi<span class="pc"> (Esc)</span></button></div>
+  </div>
+</div>
+
+<div id="game" class="overlay panel" role="dialog" aria-labelledby="g-title" hidden>
+  <div class="card">
+    <h2 id="g-title"></h2>
+    <p id="g-note" aria-live="polite"></p>
+    <div id="g-body"></div>
+    <div class="row"><button id="g-again">Chơi lại</button><button class="close ghost">Đóng<span class="pc"> (Esc)</span></button></div>
+  </div>
+</div>
+
+<div id="page" class="overlay panel" role="dialog" aria-labelledby="pg-title" hidden>
+  <div class="card">
+    <h2 id="pg-title"></h2>
+    <p id="pg-thanks"></p>
+    <blockquote id="pg-text"></blockquote>
+    <div class="row"><button class="close">Cất vào sổ</button></div>
+  </div>
+</div>
+
+<div id="finale" class="overlay panel" role="dialog" aria-label="Lá thư trong hộp đỏ" hidden>
+  <div class="card">
+    <h2>Lá thư trong hộp đỏ</h2>
+    <div class="pair">
+      <img id="fin-cream" alt="5GF Ceramide Barrier Cream">
+      <img id="fin-ampoule" alt="5GF Ceramide Barrier Ampoule">
+    </div>
+    <p id="fin-letter">Cưng của ngoại, bảy món con vừa giao đều là quà người ta dành cho người mình thương. Món thứ tám ngoại gói cho con: 5GF Ceramide Barrier Cream và 5GF Ceramide Barrier Ampoule. Tiệm giờ là của con. Tết này ngoại về, nhớ pha sẵn cho ngoại ly nha đam đá.</p>
+    <p class="small">Bảy cánh cửa đã sáng đèn. Phố vẫn gửi đơn mới, bạn cứ thong thả dạo, chăm nhà và chăm vườn.</p>
+    <div class="row"><button class="close">Dạo phố tiếp</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-FassWWYNEPQsuRQm+59KIMcDetEc30bNyE9yfx16Ok8lvoowyH81LtrPmLWltJMh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js" integrity="sha384-+PLsQO4w3MDw9j/BIfI39FwkHgP529+6lUuQU4q5vUyzd5lGB+3wKmIGIME+XvCF" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js" integrity="sha384-pbzJRmVHtSKsmXtn1S+SJW8hayfjfMEXhWq2f0To4wY9ZMxJUdax1AcGoD3gv3OV" crossorigin="anonymous"></script>
+<script src="assets.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/farm.js"></script>
+<script src="js/home.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/life.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/indoor.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/main.js"></script>
+<script src="js/touch.js"></script>
+</body>
+</html>

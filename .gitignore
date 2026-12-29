@@ -1,0 +1,7 @@
+# khoá ký ứng dụng: tuyệt đối không đưa lên mạng
+cai-dat/khoa-ky.*
+# tạo lại được; bản phát hành nằm trong tai-ve/
+cai-dat/*.exe
+cai-dat/*.apk
+ban-dien-thoai/
+__pycache__/
